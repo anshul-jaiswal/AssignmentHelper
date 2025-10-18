@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+
+<body class="bg-gray-50">
+    
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-500 to-pink-400 p-6 text-center">
+                <h1 class="text-2xl font-bold text-white">Sign In to Your Account</h1>
+            </div>
+            <div class="p-8">
+                <form id="signinForm">
+                    <div class="space-y-4">
+                        <div>
+                            <input type="email" name="email" placeholder="Email Address"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <div>
+                            <input type="password" name="password" placeholder="Password"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-md font-medium transition duration-300">
+                            Sign In
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="text-sm text-gray-600">Don't have an account? <a href="signup.html"
+                            class="text-blue-500">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        feather.replace();
+        document.getElementById('signinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+
+
+            // for (let [key, value] of formData.entries()) {
+            //     console.log(key + ': ' + value);
+            // }
+           
+            const email = formData.get('email');
+            const password = formData.get('password');
+  
+
+            const userData = { email, password};
+
+            try {
+
+                const res = await fetch("http://localhost:5000/api/login", {
+                    method: "POST", headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(userData)
+                });
+                const data = await res.json();
+                // console.log("response :",userData)
+                if (res.ok) {
+                    localStorage.setItem('token',data.token)
+                    localStorage.setItem('currentUser',JSON.stringify(data.user))
+
+                    alert("Signed in successfully!");
+                    window.location.href = "index.html";
+                }
+                else {
+                    alert(data.error || 'Invalid email or password. Please try again or sign up.')
+                }
+            } catch (err) {
+                console.log(err);
+                alert("something went wrong");
+            }
+
+        });
+    </script>
+</body>
+
+</html>
